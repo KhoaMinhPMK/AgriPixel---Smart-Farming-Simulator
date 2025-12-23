@@ -1,0 +1,56 @@
+/* Base Variables */
+:root {
+    /* Colors */
+    --bg-dark: #0f1115;
+    --bg-panel: rgba(22, 27, 34, 0.7); /* Glass effect base */
+    --text-primary: #ffffff;
+    --text-secondary: #a0a0a0;
+    
+    --primary-neon: #00ff9d; /* Neon Green */
+    --primary-dim: rgba(0, 255, 157, 0.1);
+    --accent-orange: #ff8c42; /* Burnt Orange for warnings/secondary actions */
+    
+    --border-glass: rgba(255, 255, 255, 0.08);
+    
+    /* Spacing */
+    --spacing-sm: 8px;
+    --spacing-md: 16px;
+    --spacing-lg: 24px;
+    
+    /* Typography */
+    --font-main: 'Inter', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    
+    /* Transition */
+    --transition-fast: 0.2s ease;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-main);
+    background-color: var(--bg-dark);
+    color: var(--text-primary);
+    overflow: hidden; /* App-like feel */
+    height: 100vh;
+    width: 100vw;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+    width: 6px;
+}
+::-webkit-scrollbar-track {
+    background: var(--bg-dark);
+}
+::-webkit-scrollbar-thumb {
+    background: #333;
+    border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--primary-neon);
+}

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriPixel - Smart Farming Simulator</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@latest/dist/leaflet-geoman.css" />
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="./src/css/base.css">
+    <link rel="stylesheet" href="./src/css/components.css">
+    <link rel="stylesheet" href="./src/css/layout.css">
+    <link rel="stylesheet" href="./src/css/themes.css">
+</head>
+
+<body>
+    <div id="app">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar glass-panel">
+            <div class="logo">
+                <i class="ph ph-plant"></i>
+                <span>AgriPixel</span>
+            </div>
+
+            <ul class="nav-links">
+                <li class="active" title="Map View">
+                    <a href="#"><i class="ph ph-globe-hemisphere-west"></i></a>
+                </li>
+                <li title="Analysis">
+                    <a href="#"><i class="ph ph-chart-bar"></i></a>
+                </li>
+
+                <li style="margin-top: auto; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px;"></li>
+
+                <li title="Save Farm" id="nav-save">
+                    <a href="#"><i class="ph ph-floppy-disk"></i></a>
+                </li>
+                <li title="Load Farm" id="nav-load">
+                    <a href="#"><i class="ph ph-upload-simple"></i></a>
+                </li>
+
+                <li title="Settings">
+                    <a href="#"><i class="ph ph-gear"></i></a>
+                </li>
+            </ul>
+
+            <!-- Hidden File Input for Loading -->
+            <input type="file" id="file-input-load" accept=".json" style="display:none;">
+
+            <div class="user-profile">
+                <i class="ph ph-user-circle"></i>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Map Container -->
+            <div id="map-container"></div>
+
+            <!-- Editor Container (Hidden by default) -->
+            <div id="editor-container" class="hidden">
+                <canvas id="pixel-canvas"></canvas>
+
+                <!-- Editor Tools (Left) -->
+                <div class="palette-panel glass-panel top-left" style="top:80px; width: 250px;">
+                    <h4>Cây trồng</h4>
+                    <div id="palette-grid" class="palette-grid">
+                        <!-- Items injected by JS -->
+                    </div>
+                    <hr style="border-color: rgba(255,255,255,0.1); margin: 12px 0;">
+                    <h4>Công cụ</h4>
+                    <div class="tool-row" style="display: flex; gap: 8px;">
+                        <button class="tool-btn active" id="tool-brush" title="Brush"><i
+                                class="ph ph-paint-brush"></i></button>
+                        <button class="tool-btn" id="tool-bucket" title="Bucket Fill"><i
+                                class="ph ph-paint-bucket"></i></button>
+                        <button class="tool-btn" id="tool-eraser" title="Eraser"><i class="ph ph-eraser"></i></button>
+                    </div>
+                </div>
+
+                <div class="editor-hud glass-panel top-right">
+                    <h4>Pixel Editor</h4>
+                    <div class="editor-controls">
+                        <button id="btn-undo" title="Undo (Ctrl+Z)"><i class="ph ph-arrow-u-up-left"></i></button>
+                        <button id="btn-redo" title="Redo (Ctrl+Y)"><i class="ph ph-arrow-u-up-right"></i></button>
+                        <hr style="height: 24px; border-left: 1px solid rgba(255,255,255,0.1); margin: 0 4px;">
+                        <button id="btn-zoom-in" title="Zoom In">+</button>
+                        <button id="btn-zoom-out" title="Zoom Out">-</button>
+                    </div>
+                    <button class="action-btn secondary-btn" id="btn-export-img"
+                        style="width:100%; justify-content:center; margin-top: 8px;">
+                        <i class="ph ph-image"></i> Export PNG
+                    </button>
+                </div>
+
+                <!-- Stats/AI Results Modal -->
+                <div id="panel-stats" class="glass-panel bottom-right hidden"
+                    style="width: 300px; bottom: 20px; right: 20px; max-height: 400px; overflow-y: auto;">
+                    <h4>Farm Analysis</h4>
+                    <div id="stats-content"></div>
+                    <button id="close-stats" style="margin-top:12px; width:100%" class="secondary-btn">Close</button>
+                </div>
+            </div>
+
+            <!-- Overlay Panels (Absolute positioned) -->
+            <div class="control-panel glass-panel top-left">
+                <div class="panel-header">
+                    <h3>Explore</h3>
+                </div>
+                <!-- Search Box -->
+                <div class="search-box">
+                    <i class="ph ph-magnifying-glass"></i>
+                    <input type="text" placeholder="Search location..." id="location-search">
+                </div>
+
+                <hr style="border-color: rgba(255,255,255,0.1); margin: 12px 0;">
+
+                <h4>Saved Areas</h4>
+                <div id="area-list" class="area-list"
+                    style="max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-top: 8px;">
+                    <!-- Items will be injected here -->
+                    <div class="placeholder-text" style="color: #888; font-size: 12px; font-style: italic;">No areas
+                        drawn yet.</div>
+                </div>
+            </div>
+
+            <div class="tools-panel glass-panel bottom-center hidden" id="map-tools">
+                <!-- Map drawing tools will be injected here -->
+                <!-- Note: Geoman injects its own buttons, but we add custom action buttons here -->
+                <button class="tool-btn" id="btn-convert-pixel" title="Convert to Pixel Map"
+                    style="width: auto; padding: 0 12px; gap: 8px;">
+                    <i class="ph ph-magic-wand"></i> <span>Convert Area</span>
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@latest/dist/leaflet-geoman.min.js"></script>
+
+    <!-- App Scripts -->
+    <script type="module" src="./src/js/main.js"></script>
+</body>
+
+</html>
